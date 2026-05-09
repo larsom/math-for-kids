@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>100以内数的认识 — 聪聪数学乐园</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  .hundred-grid {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 3px;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+  .hundred-cell {
+    aspect-ratio: 1;
+    border-radius: 6px;
+    background: #E2E8F0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    transition: all 0.3s;
+    cursor: default;
+  }
+  .hundred-cell.highlight { background: var(--coral); color: #fff; }
+  .hundred-cell.tens { background: var(--mint); color: #fff; }
+  .place-table {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    padding: 16px;
+  }
+  .place-col {
+    text-align: center;
+  }
+  .place-col .place-header {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text-light);
+  }
+  .place-col .place-num {
+    width: 80px;
+    height: 80px;
+    border-radius: 16px;
+    background: #fff;
+    border: 4px solid var(--blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    font-weight: 900;
+  }
+  .count-bundles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    padding: 12px;
+  }
+  .bundle {
+    background: #FFF5F0;
+    border: 2px solid var(--peach);
+    border-radius: 10px;
+    padding: 8px 12px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .bundle .b-icon { font-size: 24px; display: block; }
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <a href="../index.html" class="back-btn">🏠 回首页</a>
+  <span class="logo"><span class="mascot">🐵</span> 聪聪数学乐园</span>
+</div>
+<div class="container">
+  <!-- 学一学 -->
+  <div class="card fade-in">
+    <span class="section-tag tag-learn">📖 学一学</span>
+    <h2 style="font-size:30px;margin-bottom:16px;">认识 100 以内的数</h2>
+    <p style="font-size:18px;color:var(--text-light);margin-bottom:16px;">
+      10 个十就是 <b>100</b>！学习数位：个位、十位、百位。
+    </p>
+    <div class="exercise-box">
+      <p style="font-size:20px;font-weight:700;">🧑‍🏫 数一数：十个十个地数</p>
+      <p style="font-size:24px;font-weight:900;color:var(--coral);text-align:center;margin:12px 0;">
+        10 → 20 → 30 → 40 → 50 → 60 → 70 → 80 → 90 → <span style="font-size:36px;">100</span>
+      </p>
+    </div>
+    <div class="exercise-box">
+      <p style="font-size:20px;font-weight:700;">🧑‍🏫 数位表</p>
+      <div class="place-table">
+        <div class="place-col">
+          <div class="place-header">百位</div>
+          <div class="place-num" style="border-color:var(--coral);">1</div>
+        </div>
+        <div class="place-col">
+          <div class="place-header">十位</div>
+          <div class="place-num" style="border-color:var(--orange);">0</div>
+        </div>
+        <div class="place-col">
+          <div class="place-header">个位</div>
+          <div class="place-num" style="border-color:var(--blue);">0</div>
+        </div>
+      </div>
+      <p style="text-align:center;font-size:18px;color:var(--text-light);">100 = 1个百 + 0个十 + 0个一</p>
+    </div>
+    <p style="font-size:17px;color:var(--text-light);margin-top:12px;">
+      💡 如：<b>58</b> = <b>5</b> 个十 + <b>8</b> 个一 &nbsp;|&nbsp; <b>73</b> = <b>7</b> 个十 + <b>3</b> 个一
+    </p>
+  </div>
+
+  <!-- 练一练 -->
+  <div class="card fade-in">
+    <span class="section-tag tag-practice">✏️ 练一练</span>
+    <h2 style="font-size:28px;margin-bottom:16px;">数的组成</h2>
+    <div id="practice-area"></div>
+    <div class="feedback" id="practice-feedback"></div>
+  </div>
+
+  <!-- 测一测 -->
+  <div class="card fade-in">
+    <span class="section-tag tag-quiz">⭐ 测一测</span>
+    <h2 style="font-size:28px;margin-bottom:16px;">小测验</h2>
+    <div id="quiz-area"></div>
+  </div>
+</div>
+<script src="../js/main.js"></script>
+<script>
+  function renderPractice() {
+    const tens = randInt(1, 9);
+    const ones = randInt(0, 9);
+    const num = tens * 10 + ones;
+    const wrongAns = shuffle([
+      num + (randInt(0,1) ? 10 : -10) || num + 1,
+      num + randInt(-3, 3) || num + 5,
+      num + (randInt(0,1) ? 5 : -5) || num + 2,
+    ]).filter(v => v >= 20 && v <= 99 && v !== num).slice(0, 3);
+    const options = shuffle([num, ...wrongAns]);
+    const area = document.getElementById('practice-area');
+    area.innerHTML = `
+      <div class="place-table">
+        <div class="place-col">
+          <div class="place-header">十位</div>
+          <div class="place-num" style="border-color:var(--orange);">${tens}</div>
+        </div>
+        <div class="place-col">
+          <div class="place-header">个位</div>
+          <div class="place-num" style="border-color:var(--blue);">${ones}</div>
+        </div>
+      </div>
+      <p style="text-align:center;font-size:20px;font-weight:700;">${tens} 个十 + ${ones} 个一 = ?</p>
+      <div style="text-align:center;">
+        ${options.map(v => `<button class="option-btn" style="width:auto;display:inline-block;margin:4px;min-width:80px;" onclick="checkNum(${v}, ${num}, this)">${v}</button>`).join('')}
+      </div>
+    `;
+  }
+
+  function checkNum(given, correct, btn) {
+    document.querySelectorAll('#practice-area .option-btn').forEach(b => b.style.pointerEvents = 'none');
+    if (given === correct) {
+      btn.classList.add('correct');
+      showFeedback(document.getElementById('practice-feedback'), 'correct', '✓ 太棒了！你学会了大数！');
+    } else {
+      btn.classList.add('wrong');
+      document.querySelectorAll('#practice-area .option-btn').forEach(b => {
+        if (parseInt(b.textContent) === correct) b.classList.add('correct');
+      });
+      showFeedback(document.getElementById('practice-feedback'), 'wrong', `✗ 再想想：${Math.floor(correct/10)}个十 + ${correct%10}个一 = ${correct}`);
+    }
+    setTimeout(renderPractice, 2000);
+  }
+
+  const quizQuestions = [
+    { q:'3个十和5个一合起来是多少？', options:['35','53','30'], answer:'35' },
+    { q:'7个十和2个一合起来是多少？', options:['27','72','70'], answer:'72' },
+    { q:'46里面有几个十几个一？', options:['4个十6个一','6个十4个一','40个十'], answer:'4个十6个一' },
+    { q:'89的十位上是几？', options:['9','8','0'], answer:'8' },
+    { q:'100里面有几个十？', options:['1个','10个','100个'], answer:'10个' },
+    { q:'5个十和0个一合起来是多少？', options:['5','50','55'], answer:'50' },
+    { q:'99再加1是多少？', options:['100','99','101'], answer:'100' },
+    { q:'63的个位上是几？', options:['6','3','0'], answer:'3' },
+    { q:'8个十和8个一合起来是多少？', options:['80','88','8'], answer:'88' },
+    { q:'100的百位上是几？', options:['0','1','10'], answer:'1' },
+  ];
+
+  renderPractice();
+  generateQuiz(document.getElementById('quiz-area'), quizQuestions, 'numbers-100');
+  renderBottomNav('sorting.html', 'money.html');
+</script>
+</body>
+</html>

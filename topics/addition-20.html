@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>20以内进位加法 — 聪聪数学乐园</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  .make-ten-demo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 16px;
+    font-size: 24px;
+    font-weight: 700;
+  }
+  .ten-frame {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    background: #FFF5F0;
+    border: 3px solid var(--peach);
+    border-radius: 12px;
+    padding: 8px;
+  }
+  .ten-cell {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: #E2E8F0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    transition: all 0.4s;
+  }
+  .ten-cell.filled { background: var(--coral); color: #fff; }
+  .ten-cell.moved { background: var(--mint); color: #fff; animation: pop 0.4s; }
+  .method-steps {
+    background: #FFFBEB;
+    border-radius: 16px;
+    padding: 20px;
+    margin: 12px 0;
+    font-size: 20px;
+    line-height: 2;
+  }
+  .highlight-num {
+    display: inline-block;
+    background: var(--coral);
+    color: #fff;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    text-align: center;
+    line-height: 36px;
+    font-weight: 900;
+    margin: 0 2px;
+  }
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <a href="../index.html" class="back-btn">🏠 回首页</a>
+  <span class="logo"><span class="mascot">🐵</span> 聪聪数学乐园</span>
+</div>
+<div class="container">
+  <!-- 学一学 -->
+  <div class="card fade-in">
+    <span class="section-tag tag-learn">📖 学一学</span>
+    <h2 style="font-size:30px;margin-bottom:16px;">20以内的进位加法 — 凑十法</h2>
+    <p style="font-size:18px;color:var(--text-light);margin-bottom:16px;">
+      凑十法是进位加法的秘密武器！先凑成<b>10</b>，再加剩下的，又快又准！
+    </p>
+    <div class="exercise-box">
+      <p style="font-size:22px;font-weight:700;text-align:center;">例：9 + 4 = ？</p>
+      <div class="method-steps">
+        <p>第①步：把 4 分成 <span class="highlight-num">1</span> 和 <span class="highlight-num">3</span></p>
+        <p>第②步：9 + <span class="highlight-num">1</span> = <b style="font-size:24px;">10</b>（凑成十）</p>
+        <p>第③步：10 + <span class="highlight-num">3</span> = <b style="font-size:28px;color:var(--coral);">13</b></p>
+        <p style="font-size:28px;font-weight:900;color:var(--coral);text-align:center;margin-top:8px;">9 + 4 = 13 ✓</p>
+      </div>
+    </div>
+    <p style="font-size:17px;color:var(--text-light);margin-top:12px;">
+      💡 <b>凑十歌：</b>一九一九好朋友，二八二八手拉手，三七三七真亲密，四六四六一起走，五五凑成一双手！
+    </p>
+  </div>
+
+  <!-- 练一练 -->
+  <div class="card fade-in">
+    <span class="section-tag tag-practice">✏️ 练一练</span>
+    <h2 style="font-size:28px;margin-bottom:16px;">用凑十法算一算</h2>
+    <div id="practice-area"></div>
+    <div class="feedback" id="practice-feedback"></div>
+  </div>
+
+  <!-- 测一测 -->
+  <div class="card fade-in">
+    <span class="section-tag tag-quiz">⭐ 测一测</span>
+    <h2 style="font-size:28px;margin-bottom:16px;">小测验</h2>
+    <div id="quiz-area"></div>
+  </div>
+</div>
+<script src="../js/main.js"></script>
+<script>
+  function generateAddition() {
+    const a = randInt(8, 9); // 大数用8或9
+    const b = randInt(2, 9);
+    const result = a + b;
+    const complement = 10 - a; // 凑十需要的数
+    const remainder = b - complement;
+    return { a, b, result, complement, remainder,
+      hint: `${a} + ${b} = ${a} + ${complement} + ${remainder} = 10 + ${remainder} = ${result}` };
+  }
+
+  function renderPractice() {
+    const p = generateAddition();
+    const area = document.getElementById('practice-area');
+    const fb = document.getElementById('practice-feedback');
+    const wrongAns = shuffle([p.result + randInt(-3, -1), p.result + randInt(1, 3), p.result + randInt(-2, 2)])
+      .filter(v => v > 10 && v <= 20 && v !== p.result).slice(0, 3);
+    const options = shuffle([p.result, ...wrongAns]);
+
+    area.innerHTML = `
+      <div class="math-formula" style="text-align:center;margin:16px 0;">${p.a} + ${p.b} = ？</div>
+      <p style="text-align:center;font-size:16px;color:var(--text-light);margin-bottom:12px;">
+        提示：把 ${p.b} 分成 ${p.complement} 和 ${p.remainder}，先凑成 10！
+      </p>
+      <div style="text-align:center;">
+        ${options.map(v => `<button class="option-btn" style="width:auto;display:inline-block;margin:4px;min-width:70px;" onclick="checkAdd(${v}, ${p.result}, this, '${p.hint}')">${v}</button>`).join('')}
+      </div>
+    `;
+  }
+
+  function checkAdd(given, correct, btn, hint) {
+    document.querySelectorAll('#practice-area .option-btn').forEach(b => b.style.pointerEvents = 'none');
+    if (given === correct) {
+      btn.classList.add('correct');
+      showFeedback(document.getElementById('practice-feedback'), 'correct', '✓ 凑十法真厉害！你学会了！');
+    } else {
+      btn.classList.add('wrong');
+      document.querySelectorAll('#practice-area .option-btn').forEach(b => {
+        if (parseInt(b.textContent) === correct) b.classList.add('correct');
+      });
+      showFeedback(document.getElementById('practice-feedback'), 'wrong', `✗ 用凑十法：${hint}`);
+    }
+    setTimeout(renderPractice, 2200);
+  }
+
+  const quizQuestions = [
+    { q:'9 + 2 = ?', options:['11','12','13'], answer:'11' },
+    { q:'9 + 3 = ?', options:['11','12','13'], answer:'12' },
+    { q:'9 + 5 = ?', options:['13','14','15'], answer:'14' },
+    { q:'8 + 3 = ?', options:['10','11','12'], answer:'11' },
+    { q:'8 + 5 = ?', options:['12','13','14'], answer:'13' },
+    { q:'9 + 6 = ?', options:['14','15','16'], answer:'15' },
+    { q:'7 + 4 = ?', options:['10','11','12'], answer:'11' },
+    { q:'9 + 8 = ?', options:['16','17','18'], answer:'17' },
+    { q:'8 + 7 = ?', options:['14','15','16'], answer:'15' },
+    { q:'6 + 5 = ?', options:['10','11','12'], answer:'11' },
+  ];
+
+  renderPractice();
+  generateQuiz(document.getElementById('quiz-area'), quizQuestions, 'addition-20');
+  renderBottomNav('clock.html', 'shapes-2d.html');
+</script>
+</body>
+</html>

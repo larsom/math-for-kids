@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>比一比 — 聪聪数学乐园</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  .compare-pair {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    padding: 24px;
+  }
+  .compare-item {
+    text-align: center;
+    cursor: pointer;
+    padding: 16px 24px;
+    border-radius: 20px;
+    border: 3px solid #E2E8F0;
+    background: #fff;
+    transition: all 0.3s;
+    min-width: 100px;
+  }
+  .compare-item:hover { border-color: var(--blue); transform: scale(1.06); }
+  .compare-item .emoji { font-size: 64px; display: block; }
+  .compare-item .label { font-size: 20px; font-weight: 700; margin-top: 8px; }
+  .compare-item.winner { border-color: #4ADE80; background: #F0FFF4; animation: pop 0.4s; }
+  .compare-item.loser { border-color: #F87171; background: #FFF5F5; }
+  .compare-question {
+    text-align: center;
+    font-size: 26px;
+    font-weight: 800;
+    margin: 12px 0;
+  }
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <a href="../index.html" class="back-btn">🏠 回首页</a>
+  <span class="logo"><span class="mascot">🐵</span> 聪聪数学乐园</span>
+</div>
+<div class="container">
+  <!-- 学一学 -->
+  <div class="card fade-in">
+    <span class="section-tag tag-learn">📖 学一学</span>
+    <h2 style="font-size:30px;margin-bottom:16px;">比一比：大还是小？多还是少？</h2>
+    <p style="font-size:18px;color:var(--text-light);margin-bottom:16px;">
+      生活中有很多东西可以比较。我们来学习"比大小"、"比多少"、"比长短"、"比高矮"。
+    </p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;">
+      <div style="text-align:center;background:#FFF5F5;padding:20px;border-radius:16px;">
+        <div style="font-size:48px;">🐘 🐭</div>
+        <p style="font-size:22px;font-weight:800;margin-top:8px;">比大小</p>
+        <p style="font-size:16px;color:var(--text-light);">大象🐘 <b>大</b>，老鼠🐭 <b>小</b></p>
+      </div>
+      <div style="text-align:center;background:#FFFBE6;padding:20px;border-radius:16px;">
+        <div style="font-size:48px;">🍎🍎🍎 🍎</div>
+        <p style="font-size:22px;font-weight:800;margin-top:8px;">比多少</p>
+        <p style="font-size:16px;color:var(--text-light);">3个苹果 <b>多</b>，1个苹果 <b>少</b></p>
+      </div>
+      <div style="text-align:center;background:#F0FFF4;padding:20px;border-radius:16px;">
+        <div style="font-size:48px;">📏 ✏️</div>
+        <p style="font-size:22px;font-weight:800;margin-top:8px;">比长短</p>
+        <p style="font-size:16px;color:var(--text-light);">尺子📏 <b>长</b>，铅笔✏️ <b>短</b></p>
+      </div>
+      <div style="text-align:center;background:#EFF6FF;padding:20px;border-radius:16px;">
+        <div style="font-size:48px;">🦒 🐱</div>
+        <p style="font-size:22px;font-weight:800;margin-top:8px;">比高矮</p>
+        <p style="font-size:16px;color:var(--text-light);">长颈鹿🦒 <b>高</b>，小猫🐱 <b>矮</b></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 练一练 -->
+  <div class="card fade-in">
+    <span class="section-tag tag-practice">✏️ 练一练</span>
+    <h2 style="font-size:28px;margin-bottom:16px;">来比一比吧！</h2>
+    <div class="compare-question" id="practice-question"></div>
+    <div class="compare-pair" id="practice-pair"></div>
+    <div class="feedback" id="practice-feedback"></div>
+  </div>
+
+  <!-- 测一测 -->
+  <div class="card fade-in">
+    <span class="section-tag tag-quiz">⭐ 测一测</span>
+    <h2 style="font-size:28px;margin-bottom:16px;">小测验</h2>
+    <div id="quiz-area"></div>
+  </div>
+</div>
+<script src="../js/main.js"></script>
+<script>
+  const compareTypes = [
+    { type:'大小', q:'谁更大？', a:'大', items:[{e:'🐘',n:'大象',t:'大'},{e:'🐭',n:'老鼠',t:'小'}] },
+    { type:'大小', q:'谁更小？', a:'小', items:[{e:'🐋',n:'鲸鱼',t:'大'},{e:'🐟',n:'小鱼',t:'小'}] },
+    { type:'多少', q:'谁更多？', a:'多', items:[{e:'🍎🍎🍎🍎🍎',n:'5个苹果',t:'多'},{e:'🍎🍎',n:'2个苹果',t:'少'}] },
+    { type:'多少', q:'谁更少？', a:'少', items:[{e:'🌸🌸',n:'2朵花',t:'少'},{e:'🌸🌸🌸🌸🌸🌸',n:'6朵花',t:'多'}] },
+    { type:'长短', q:'谁更长？', a:'长', items:[{e:'🐍',n:'蛇',t:'长'},{e:'🐛',n:'毛毛虫',t:'短'}] },
+    { type:'长短', q:'谁更短？', a:'短', items:[{e:'🚌',n:'公交车',t:'长'},{e:'🚗',n:'小汽车',t:'短'}] },
+    { type:'高矮', q:'谁更高？', a:'高', items:[{e:'🦒',n:'长颈鹿',t:'高'},{e:'🐶',n:'小狗',t:'矮'}] },
+    { type:'高矮', q:'谁更矮？', a:'矮', items:[{e:'🏠',n:'房子',t:'高'},{e:'🐜',n:'蚂蚁',t:'矮'}] },
+  ];
+
+  let currentCompare = null;
+
+  function shuffleArray(a) { return shuffle(a); }
+
+  function renderPractice() {
+    currentCompare = shuffleArray(compareTypes)[0];
+    const items = shuffleArray([...currentCompare.items]);
+    document.getElementById('practice-question').textContent = currentCompare.q;
+    document.getElementById('practice-pair').innerHTML = items.map(it =>
+      `<div class="compare-item" onclick="checkCompare('${it.t}', this)">
+        <span class="emoji">${it.e}</span>
+        <span class="label">${it.n}</span>
+      </div>`
+    ).join('');
+  }
+
+  function checkCompare(chosen, el) {
+    const allEls = document.querySelectorAll('#practice-pair .compare-item');
+    allEls.forEach(e => e.style.pointerEvents = 'none');
+    if (chosen === currentCompare.a) {
+      el.classList.add('winner');
+      showFeedback(document.getElementById('practice-feedback'), 'correct', '✓ 太聪明了！答对啦！');
+    } else {
+      el.classList.add('loser');
+      allEls.forEach(e => {
+        const label = e.querySelector('.label').textContent;
+        const items = currentCompare.items;
+        const correct = items.find(i => i.t === currentCompare.a);
+        if (label === correct.n) e.classList.add('winner');
+      });
+      showFeedback(document.getElementById('practice-feedback'), 'wrong', '✗ 再想想哦～');
+    }
+    setTimeout(renderPractice, 1800);
+  }
+
+  const quizQuestions = [
+    { q: '🐘 和 🐭，谁更大？', options: ['大象', '老鼠'], answer: '大象' },
+    { q: '🍎🍎🍎 和 🍎，哪个更多？', options: ['3个苹果', '1个苹果'], answer: '3个苹果' },
+    { q: '🦒 和 🐱，谁更高？', options: ['长颈鹿', '小猫'], answer: '长颈鹿' },
+    { q: '🐍 和 🐛，谁更长？', options: ['蛇', '毛毛虫'], answer: '蛇' },
+    { q: '🐋 和 🐟，谁更大？', options: ['鲸鱼', '小鱼'], answer: '鲸鱼' },
+    { q: '🌸🌸 和 🌸🌸🌸🌸，哪个更少？', options: ['2朵花', '4朵花'], answer: '2朵花' },
+    { q: '🐜 和 🏠，谁更矮？', options: ['蚂蚁', '房子'], answer: '蚂蚁' },
+    { q: '🚗 和 🚌，谁更短？', options: ['小汽车', '公交车'], answer: '小汽车' },
+    { q: '🍬🍬🍬🍬🍬 和 🍬🍬，哪个更多？', options: ['5颗糖', '2颗糖'], answer: '5颗糖' },
+    { q: '🐰 和 🐢，你觉得谁跑得更快？', options: ['兔子', '乌龟'], answer: '兔子' },
+  ];
+
+  renderPractice();
+  generateQuiz(document.getElementById('quiz-area'), quizQuestions, 'compare');
+  renderBottomNav('counting.html', 'numbers-1-5.html');
+</script>
+</body>
+</html>

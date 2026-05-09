@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>认识图形（二） — 聪聪数学乐园</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  .shape-demo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: center;
+    padding: 16px;
+  }
+  .shape-card-2d {
+    width: 140px;
+    height: 140px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    border-radius: 20px;
+    border: 4px solid #E2E8F0;
+    transition: all 0.3s;
+    cursor: pointer;
+    text-align: center;
+  }
+  .shape-card-2d:hover { transform: scale(1.06); }
+  .shape-card-2d .shape-svg { font-size: 60px; margin-bottom: 8px; }
+  .shape-card-2d .shape-title { font-size: 18px; font-weight: 800; }
+  .shape-card-2d .shape-features { font-size: 13px; color: var(--text-light); margin-top: 4px; }
+  .find-shape-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 12px;
+    padding: 12px;
+  }
+  .find-item {
+    text-align: center;
+    padding: 12px 8px;
+    background: #fff;
+    border-radius: 12px;
+    border: 3px solid #E2E8F0;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .find-item .f-icon { font-size: 36px; display: block; margin-bottom: 4px; }
+  .find-item:hover { transform: scale(1.05); }
+  .find-item.picked { border-color: #4ADE80; background: #F0FFF4; animation: pop 0.4s; }
+  .find-item.wrong-pick { border-color: #F87171; background: #FFF5F5; animation: shake 0.4s; }
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <a href="../index.html" class="back-btn">🏠 回首页</a>
+  <span class="logo"><span class="mascot">🐵</span> 聪聪数学乐园</span>
+</div>
+<div class="container">
+  <!-- 学一学 -->
+  <div class="card fade-in">
+    <span class="section-tag tag-learn">📖 学一学</span>
+    <h2 style="font-size:30px;margin-bottom:16px;">认识平面图形</h2>
+    <p style="font-size:18px;color:var(--text-light);margin-bottom:16px;">
+      画在纸上的图形就是<b>平面图形</b>。来看看五种常见的平面图形！
+    </p>
+    <div class="shape-demo">
+      <div class="shape-card-2d" style="border-color:var(--coral);">
+        <span class="shape-svg">⬛</span>
+        <span class="shape-title">正方形</span>
+        <span class="shape-features">4条边一样长<br>4个角都是直角</span>
+      </div>
+      <div class="shape-card-2d" style="border-color:var(--blue);">
+        <span class="shape-svg">📏</span>
+        <span class="shape-title">长方形</span>
+        <span class="shape-features">对边一样长<br>4个角都是直角</span>
+      </div>
+      <div class="shape-card-2d" style="border-color:var(--lavender);">
+        <span class="shape-svg">🔷</span>
+        <span class="shape-title">平行四边形</span>
+        <span class="shape-features">对边平行且相等<br>斜斜的四边形</span>
+      </div>
+      <div class="shape-card-2d" style="border-color:var(--mint);">
+        <span class="shape-svg">🔺</span>
+        <span class="shape-title">三角形</span>
+        <span class="shape-features">3条边 3个角<br>稳稳当当</span>
+      </div>
+      <div class="shape-card-2d" style="border-color:var(--orange);">
+        <span class="shape-svg">⚫</span>
+        <span class="shape-title">圆</span>
+        <span class="shape-features">没有角<br>能滚动</span>
+      </div>
+    </div>
+    <div class="exercise-box">
+      <p style="font-size:18px;font-weight:700;">💡 你知道吗？</p>
+      <p style="font-size:16px;color:var(--text-light);">
+        把立体图形放在纸上描一圈，就能得到平面图形哦！<br>
+        比如：正方体的面是<b>正方形</b>，圆柱的底面是<b>圆</b>。
+      </p>
+    </div>
+  </div>
+
+  <!-- 练一练 -->
+  <div class="card fade-in">
+    <span class="section-tag tag-practice">✏️ 练一练</span>
+    <h2 style="font-size:28px;margin-bottom:16px;">找一找图形</h2>
+    <p style="font-size:18px;color:var(--text-light);margin-bottom:8px;" id="shape-target"></p>
+    <div class="find-shape-grid" id="practice-grid"></div>
+    <div class="feedback" id="practice-feedback"></div>
+  </div>
+
+  <!-- 测一测 -->
+  <div class="card fade-in">
+    <span class="section-tag tag-quiz">⭐ 测一测</span>
+    <h2 style="font-size:28px;margin-bottom:16px;">小测验</h2>
+    <div id="quiz-area"></div>
+  </div>
+</div>
+<script src="../js/main.js"></script>
+<script>
+  const shapeData = [
+    { name:'正方形', icon:'🟫', examples:[
+      { name:'魔方的一个面', icon:'🧊' }, { name:'方巾', icon:'🧣' }, { name:'窗户', icon:'🪟' },
+    ]},
+    { name:'长方形', icon:'📋', examples:[
+      { name:'门', icon:'🚪' }, { name:'书本', icon:'📖' }, { name:'黑板', icon:'🏫' }, { name:'手机', icon:'📱' },
+    ]},
+    { name:'平行四边形', icon:'🔷', examples:[
+      { name:'伸缩门', icon:'🚪' }, { name:'衣架', icon:'👔' },
+    ]},
+    { name:'三角形', icon:'🔺', examples:[
+      { name:'三角尺', icon:'📐' }, { name:'红领巾', icon:'🧣' }, { name:'路标', icon:'⚠️' },
+    ]},
+    { name:'圆', icon:'⚫', examples:[
+      { name:'硬币', icon:'🪙' }, { name:'钟面', icon:'🕐' }, { name:'车轮', icon:'🚗' }, { name:'盘子', icon:'🍽️' },
+    ]},
+  ];
+
+  let currentShape = null;
+  let found = 0, total = 0;
+
+  function renderPractice() {
+    currentShape = shapeData[randInt(0, 4)];
+    found = 0;
+    const allItems = [];
+    shapeData.forEach(s => {
+      s.examples.forEach(e => { allItems.push({ ...e, shape: s.name, isTarget: s.name === currentShape.name }); });
+    });
+    const shuffled = shuffle(allItems).slice(0, 10);
+    total = shuffled.filter(i => i.isTarget).length;
+    document.getElementById('shape-target').innerHTML = `请找出所有<b style="color:var(--coral);">${currentShape.name}${currentShape.icon}</b>`;
+    document.getElementById('practice-grid').innerHTML = shuffled.map(item =>
+      `<div class="find-item" onclick="checkShape(this, '${item.shape}')">
+        <span class="f-icon">${item.icon}</span>${item.name}
+      </div>`
+    ).join('');
+  }
+
+  function checkShape(el, shapeName) {
+    if (el.classList.contains('picked') || el.classList.contains('wrong-pick')) return;
+    if (shapeName === currentShape.name) {
+      el.classList.add('picked');
+      found++;
+      if (found >= total) {
+        showFeedback(document.getElementById('practice-feedback'), 'correct', `✓ 全找到了！${currentShape.name}小达人！`);
+        setTimeout(renderPractice, 1800);
+      }
+    } else {
+      el.classList.add('wrong-pick');
+      showFeedback(document.getElementById('practice-feedback'), 'wrong', `✗ 这不是${currentShape.name}哦，再找找！`);
+      setTimeout(() => el.classList.remove('wrong-pick'), 600);
+    }
+  }
+
+  const quizQuestions = [
+    { q:'📖 书本的面是什么形状？', options:['长方形','正方形','圆形'], answer:'长方形' },
+    { q:'🧊 魔方的一个面是什么形状？', options:['长方形','正方形','三角形'], answer:'正方形' },
+    { q:'🪙 硬币的面是什么形状？', options:['正方形','长方形','圆形'], answer:'圆形' },
+    { q:'⚠️ 路标牌是什么形状？', options:['圆形','三角形','正方形'], answer:'三角形' },
+    { q:'4条边一样长、4个角都是直角，是什么图形？', options:['长方形','正方形','圆形'], answer:'正方形' },
+    { q:'没有角，能滚动，是什么图形？', options:['三角形','圆形','长方形'], answer:'圆形' },
+    { q:'对边一样长、4个直角，是什么图形？', options:['正方形','长方形','三角形'], answer:'长方形' },
+    { q:'3条边3个角，是什么图形？', options:['正方形','三角形','圆形'], answer:'三角形' },
+    { q:'🪟 窗户的面通常是什么形状？', options:['圆形','三角形','正方形'], answer:'正方形' },
+    { q:'🚗 车轮是什么形状？', options:['三角形','长方形','圆形'], answer:'圆形' },
+  ];
+
+  renderPractice();
+  generateQuiz(document.getElementById('quiz-area'), quizQuestions, 'shapes-2d');
+  renderBottomNav('addition-20.html', 'subtraction-20.html');
+</script>
+</body>
+</html>

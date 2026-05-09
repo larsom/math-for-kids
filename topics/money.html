@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>认识人民币 — 聪聪数学乐园</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  .money-card {
+    display: inline-block;
+    text-align: center;
+    padding: 16px 20px;
+    margin: 8px;
+    background: #fff;
+    border-radius: 16px;
+    border: 3px solid #E2E8F0;
+    transition: all 0.3s;
+  }
+  .money-card:hover { transform: scale(1.06); }
+  .money-card .m-icon { font-size: 48px; display: block; }
+  .money-card .m-value { font-size: 22px; font-weight: 900; margin-top: 4px; }
+  .money-card.bill { border-color: var(--coral); background: #FFF5F5; }
+  .money-card.coin { border-color: var(--sun); background: #FFFDEB; }
+  .shop-scene {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .shop-item {
+    background: #fff;
+    border-radius: 16px;
+    padding: 16px;
+    text-align: center;
+    border: 3px solid #E2E8F0;
+    min-width: 100px;
+  }
+  .shop-item .s-icon { font-size: 48px; display: block; margin-bottom: 4px; }
+  .shop-item .s-name { font-size: 16px; font-weight: 700; }
+  .shop-item .s-price { font-size: 20px; font-weight: 900; color: var(--coral); }
+  .calculator-display {
+    background: #F7FAFC;
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+    font-size: 28px;
+    font-weight: 900;
+    margin: 12px 0;
+  }
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <a href="../index.html" class="back-btn">🏠 回首页</a>
+  <span class="logo"><span class="mascot">🐵</span> 聪聪数学乐园</span>
+</div>
+<div class="container">
+  <!-- 学一学 -->
+  <div class="card fade-in">
+    <span class="section-tag tag-learn">📖 学一学</span>
+    <h2 style="font-size:30px;margin-bottom:16px;">认识人民币 💰</h2>
+    <p style="font-size:18px;color:var(--text-light);margin-bottom:16px;">
+      人民币有<b>纸币</b>和<b>硬币</b>。单位有：<b>元</b>、<b>角</b>、<b>分</b>。<br>
+      <b>1 元 = 10 角</b>， <b>1 角 = 10 分</b>
+    </p>
+    <p style="font-size:20px;font-weight:800;margin-bottom:8px;">💵 纸币</p>
+    <div style="text-align:center;">
+      <span class="money-card bill"><span class="m-icon">💵</span><span class="m-value">1 元</span></span>
+      <span class="money-card bill"><span class="m-icon">💵</span><span class="m-value">5 元</span></span>
+      <span class="money-card bill"><span class="m-icon">💵</span><span class="m-value">10 元</span></span>
+      <span class="money-card bill"><span class="m-icon">💵</span><span class="m-value">20 元</span></span>
+      <span class="money-card bill"><span class="m-icon">💵</span><span class="m-value">50 元</span></span>
+      <span class="money-card bill"><span class="m-icon">💵</span><span class="m-value">100 元</span></span>
+    </div>
+    <p style="font-size:20px;font-weight:800;margin:16px 0 8px;">🪙 硬币</p>
+    <div style="text-align:center;">
+      <span class="money-card coin"><span class="m-icon">🪙</span><span class="m-value">1 角</span></span>
+      <span class="money-card coin"><span class="m-icon">🪙</span><span class="m-value">5 角</span></span>
+      <span class="money-card coin"><span class="m-icon">🪙</span><span class="m-value">1 元</span></span>
+    </div>
+    <div class="exercise-box" style="margin-top:16px;">
+      <p style="font-size:18px;font-weight:700;">🧑‍🏫 换算小课堂</p>
+      <p style="font-size:16px;">1 元 = 10 角 &nbsp;|&nbsp; 1 角 = 10 分<br>
+      5 元 = 50 角 &nbsp;|&nbsp; 2 元 = 20 角<br>
+      一张 10 元 = 两张 5 元 = 十张 1 元</p>
+    </div>
+  </div>
+
+  <!-- 练一练 -->
+  <div class="card fade-in">
+    <span class="section-tag tag-practice">✏️ 练一练</span>
+    <h2 style="font-size:28px;margin-bottom:16px;">聪聪的小商店 🏪</h2>
+    <p style="font-size:18px;color:var(--text-light);margin-bottom:12px;">看看你能付对吗？</p>
+    <div id="practice-area"></div>
+    <div class="feedback" id="practice-feedback"></div>
+  </div>
+
+  <!-- 测一测 -->
+  <div class="card fade-in">
+    <span class="section-tag tag-quiz">⭐ 测一测</span>
+    <h2 style="font-size:28px;margin-bottom:16px;">小测验</h2>
+    <div id="quiz-area"></div>
+  </div>
+</div>
+<script src="../js/main.js"></script>
+<script>
+  const shopItems = [
+    { name:'棒棒糖', icon:'🍭', price:1, unit:'元' },
+    { name:'铅笔', icon:'✏️', price:2, unit:'元' },
+    { name:'笔记本', icon:'📓', price:5, unit:'元' },
+    { name:'饼干', icon:'🍪', price:3, unit:'元' },
+    { name:'牛奶', icon:'🥛', price:4, unit:'元' },
+    { name:'蜡笔', icon:'🖍️', price:6, unit:'元' },
+    { name:'面包', icon:'🍞', price:5, unit:'元' },
+    { name:'果汁', icon:'🧃', price:3, unit:'元' },
+  ];
+
+  function renderPractice() {
+    const item = shopItems[randInt(0, shopItems.length - 1)];
+    const paidOptions = shuffle([item.price, item.price + randInt(-1, 1) || 2, item.price + randInt(2, 3), item.price + randInt(-2, -1) || 1])
+      .filter(v => v >= 1 && v <= 10).slice(0, 3);
+    if (!paidOptions.includes(item.price)) paidOptions[randInt(0, 2)] = item.price;
+    const area = document.getElementById('practice-area');
+    area.innerHTML = `
+      <div style="text-align:center;">
+        <span style="font-size:64px;">${item.icon}</span>
+        <p style="font-size:22px;font-weight:800;">${item.name}</p>
+        <p style="font-size:28px;font-weight:900;color:var(--coral);">价格：${item.price} ${item.unit}</p>
+      </div>
+      <p style="text-align:center;font-size:18px;font-weight:700;margin:12px 0;">你应该付多少钱？</p>
+      <div style="text-align:center;">
+        ${paidOptions.map(v => `<button class="option-btn" style="width:auto;display:inline-block;margin:4px;min-width:90px;" onclick="checkPay(${v}, ${item.price}, this)">${v} 元</button>`).join('')}
+      </div>
+    `;
+  }
+
+  function checkPay(given, correct, btn) {
+    document.querySelectorAll('#practice-area .option-btn').forEach(b => b.style.pointerEvents = 'none');
+    if (given === correct) {
+      btn.classList.add('correct');
+      showFeedback(document.getElementById('practice-feedback'), 'correct', '✓ 付对了！你可以拿走商品啦！');
+    } else {
+      btn.classList.add('wrong');
+      document.querySelectorAll('#practice-area .option-btn').forEach(b => {
+        if (parseInt(b.textContent) === correct) b.classList.add('correct');
+      });
+      showFeedback(document.getElementById('practice-feedback'), 'wrong', '✗ 再看看价格牌哦～需要付 ' + correct + ' 元');
+    }
+    setTimeout(renderPractice, 2000);
+  }
+
+  const quizQuestions = [
+    { q:'1 元等于多少角？', options:['5角','10角','100角'], answer:'10角' },
+    { q:'一张 5 元可以换几张 1 元？', options:['3张','5张','10张'], answer:'5张' },
+    { q:'一支铅笔 2 元，付 5 元，应找回多少？', options:['2元','3元','4元'], answer:'3元' },
+    { q:'一个面包 5 元，两个面包多少元？', options:['8元','10元','12元'], answer:'10元' },
+    { q:'1 角等于多少分？', options:['1分','10分','100分'], answer:'10分' },
+    { q:'小明有 10 元，买了一个 4 元的牛奶，还剩多少？', options:['5元','6元','7元'], answer:'6元' },
+    { q:'一张 10 元 = 几张 5 元？', options:['1张','2张','3张'], answer:'2张' },
+    { q:'一本笔记本 5 元，付 10 元，找回多少？', options:['4元','5元','6元'], answer:'5元' },
+  ];
+
+  renderPractice();
+  generateQuiz(document.getElementById('quiz-area'), quizQuestions, 'money');
+  renderBottomNav('numbers-100.html', 'calc-100.html');
+</script>
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>认识钟表 — 聪聪数学乐园</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  .clock-face {
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    background: #fff;
+    border: 6px solid var(--text);
+    position: relative;
+    margin: 20px auto;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  }
+  .clock-center {
+    width: 16px;
+    height: 16px;
+    background: var(--text);
+    border-radius: 50%;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+  }
+  .clock-num {
+    position: absolute;
+    font-size: 22px;
+    font-weight: 900;
+    width: 32px;
+    height: 32px;
+    text-align: center;
+    line-height: 32px;
+  }
+  .hour-hand {
+    position: absolute;
+    width: 6px;
+    background: var(--text);
+    border-radius: 3px;
+    transform-origin: bottom center;
+    bottom: 50%;
+    left: calc(50% - 3px);
+    transition: transform 0.5s;
+  }
+  .minute-hand {
+    position: absolute;
+    width: 3px;
+    background: var(--coral);
+    border-radius: 2px;
+    transform-origin: bottom center;
+    bottom: 50%;
+    left: calc(50% - 1.5px);
+    transition: transform 0.5s;
+  }
+  .time-display {
+    text-align: center;
+    font-size: 48px;
+    font-weight: 900;
+    color: var(--coral);
+    margin: 8px 0;
+  }
+  .clock-controls {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <a href="../index.html" class="back-btn">🏠 回首页</a>
+  <span class="logo"><span class="mascot">🐵</span> 聪聪数学乐园</span>
+</div>
+<div class="container">
+  <!-- 学一学 -->
+  <div class="card fade-in">
+    <span class="section-tag tag-learn">📖 学一学</span>
+    <h2 style="font-size:30px;margin-bottom:16px;">认识钟表 — 整时</h2>
+    <p style="font-size:18px;color:var(--text-light);margin-bottom:16px;">
+      钟表帮我们知道时间。短的是<b>时针</b>，长的是<b>分针</b>。
+    </p>
+    <div class="clock-face" id="learn-clock">
+      <div class="clock-center"></div>
+      <div class="hour-hand" id="learn-hour" style="height:50px;"></div>
+      <div class="minute-hand" id="learn-min" style="height:80px;"></div>
+    </div>
+    <div class="time-display" id="learn-time">3 时</div>
+    <p style="text-align:center;font-size:16px;color:var(--text-light);">
+      <b>分针指向 12</b>，时针指向几就是<b>几时</b>（整时）
+    </p>
+    <div class="clock-controls">
+      <button class="btn btn-primary" onclick="setLearnClock(7)">🌅 7时</button>
+      <button class="btn btn-info" onclick="setLearnClock(8)">🏫 8时</button>
+      <button class="btn btn-warning" onclick="setLearnClock(12)">🍚 12时</button>
+      <button class="btn btn-success" onclick="setLearnClock(4)">🌤️ 4时</button>
+    </div>
+    <p style="text-align:center;font-size:14px;color:var(--text-light);margin-top:12px;">
+      聪聪的一天：7时起床 → 8时上学 → 12时吃午饭 → 4时放学
+    </p>
+  </div>
+
+  <!-- 练一练 -->
+  <div class="card fade-in">
+    <span class="section-tag tag-practice">✏️ 练一练</span>
+    <h2 style="font-size:28px;margin-bottom:16px;">看看现在是几时？</h2>
+    <div class="clock-face" id="practice-clock">
+      <div class="clock-center"></div>
+      <div class="hour-hand" id="practice-hour" style="height:50px;"></div>
+      <div class="minute-hand" id="practice-min" style="height:80px;"></div>
+    </div>
+    <div class="time-display">？ 时</div>
+    <div style="text-align:center;margin-top:12px;" id="practice-btns"></div>
+    <div class="feedback" id="practice-feedback"></div>
+  </div>
+
+  <!-- 测一测 -->
+  <div class="card fade-in">
+    <span class="section-tag tag-quiz">⭐ 测一测</span>
+    <h2 style="font-size:28px;margin-bottom:16px;">小测验</h2>
+    <div id="quiz-area"></div>
+  </div>
+</div>
+<script src="../js/main.js"></script>
+<script>
+  function clockNums() {
+    const nums = [];
+    for (let i = 1; i <= 12; i++) {
+      const angle = (i * 30 - 90) * Math.PI / 180;
+      const r = 100;
+      const x = 130 + r * Math.cos(angle) - 16;
+      const y = 130 + r * Math.sin(angle) - 16;
+      nums.push(`<span class="clock-num" style="left:${x}px;top:${y}px;">${i}</span>`);
+    }
+    return nums.join('');
+  }
+
+  function setClockHands(hourId, minId, hour) {
+    const hAngle = (hour % 12) * 30;
+    const mAngle = 0; // 分针一直在12
+    document.getElementById(hourId).style.transform = `rotate(${hAngle}deg)`;
+    document.getElementById(minId).style.transform = `rotate(${mAngle}deg)`;
+  }
+
+  function setupClock(clockId, hourId, minId, timeDisplayId) {
+    const clock = document.getElementById(clockId);
+    clock.innerHTML = clockNums() + `
+      <div class="clock-center"></div>
+      <div class="hour-hand" id="${hourId}" style="height:50px;"></div>
+      <div class="minute-hand" id="${minId}" style="height:80px;"></div>
+    `;
+    if (timeDisplayId) {
+      document.getElementById(timeDisplayId).parentElement.querySelector('.time-display').id = timeDisplayId;
+    }
+  }
+
+  function setLearnClock(h) {
+    setClockHands('learn-hour', 'learn-min', h);
+    document.getElementById('learn-time').textContent = h + ' 时';
+  }
+
+  function renderPractice() {
+    const h = randInt(1, 12);
+    setClockHands('practice-hour', 'practice-min', h);
+    document.querySelector('#practice-area .time-display').textContent = '？ 时';
+    const options = shuffle([h, ...shuffle([1,2,3,4,5,6,7,8,9,10,11,12].filter(x => x !== h)).slice(0, 3)]);
+    document.getElementById('practice-btns').innerHTML = options.map(v =>
+      `<button class="option-btn" style="width:auto;display:inline-block;margin:4px;" onclick="checkTime(${v}, ${h}, this)">${v} 时</button>`
+    ).join('');
+  }
+
+  function checkTime(given, correct, btn) {
+    document.querySelectorAll('#practice-btns .option-btn').forEach(b => b.style.pointerEvents = 'none');
+    if (given === correct) {
+      btn.classList.add('correct');
+      document.querySelector('#practice-area .time-display').textContent = correct + ' 时';
+      showFeedback(document.getElementById('practice-feedback'), 'correct', '✓ 太棒了！你认识时间啦！');
+    } else {
+      btn.classList.add('wrong');
+      document.querySelectorAll('#practice-btns .option-btn').forEach(b => {
+        if (parseInt(b.textContent) === correct) b.classList.add('correct');
+      });
+      document.querySelector('#practice-area .time-display').textContent = correct + ' 时';
+      showFeedback(document.getElementById('practice-feedback'), 'wrong', '✗ 分针指向12，时针指向几就是几时哦～');
+    }
+    setTimeout(renderPractice, 2000);
+  }
+
+  // 初始化时钟
+  setupClock('learn-clock', 'learn-hour', 'learn-min', null);
+  setupClock('practice-clock', 'practice-hour', 'practice-min', null);
+  setLearnClock(3);
+  setClockHands('practice-hour', 'practice-min', 9);
+
+  const quizQuestions = [
+    { q:'分针指向12，时针指向8，是几时？', options:['7时','8时','9时'], answer:'8时' },
+    { q:'分针指向12，时针指向12，是几时？', options:['11时','12时','1时'], answer:'12时' },
+    { q:'分针指向12，时针指向3，是几时？', options:['2时','3时','4时'], answer:'3时' },
+    { q:'聪聪早上起床，分针指向12，时针指向7，是几时？', options:['6时','7时','8时'], answer:'7时' },
+    { q:'吃午饭的时候，分针指向12，时针指向12，是几时？', options:['11时','12时','下午1时'], answer:'12时' },
+    { q:'分针指向12，时针指向5，是几时？', options:['4时','5时','6时'], answer:'5时' },
+    { q:'放学了！分针指向12，时针指向4，是几时？', options:['3时','4时','5时'], answer:'4时' },
+    { q:'分针指向12，时针指向10，是几时？', options:['9时','10时','11时'], answer:'10时' },
+  ];
+
+  renderPractice();
+  generateQuiz(document.getElementById('quiz-area'), quizQuestions, 'clock');
+  renderBottomNav('numbers-11-20.html', 'addition-20.html');
+</script>
+</body>
+</html>

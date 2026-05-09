@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>分类与整理 — 聪聪数学乐园</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  .sort-area {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .sort-bin {
+    min-width: 150px;
+    min-height: 120px;
+    border: 3px dashed #CBD5E0;
+    border-radius: 20px;
+    padding: 12px;
+    text-align: center;
+    background: #FAFAFA;
+    transition: all 0.3s;
+  }
+  .sort-bin.drag-over { border-color: var(--mint); background: #F0FFF4; }
+  .sort-bin .bin-title {
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+  .sort-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    padding: 16px;
+  }
+  .sort-item {
+    width: 72px;
+    height: 72px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    border: 3px solid #E2E8F0;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-size: 32px;
+  }
+  .sort-item:hover { transform: scale(1.1); }
+  .sort-item.selected { border-color: var(--coral); background: #FFF5F5; animation: pop 0.3s; }
+  .sort-item.placed { border-color: #4ADE80; background: #F0FFF4; }
+  .sort-bin .placed-item {
+    display: inline-block;
+    font-size: 28px;
+    margin: 4px;
+    animation: pop 0.3s;
+  }
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <a href="../index.html" class="back-btn">🏠 回首页</a>
+  <span class="logo"><span class="mascot">🐵</span> 聪聪数学乐园</span>
+</div>
+<div class="container">
+  <!-- 学一学 -->
+  <div class="card fade-in">
+    <span class="section-tag tag-learn">📖 学一学</span>
+    <h2 style="font-size:30px;margin-bottom:16px;">分类与整理</h2>
+    <p style="font-size:18px;color:var(--text-light);margin-bottom:16px;">
+      把相同的东西放在一起，就是<b>分类</b>！学会分类，生活更有序～
+    </p>
+    <div class="exercise-box">
+      <p style="font-size:20px;font-weight:700;">🧑‍🏫 可以按什么分类？</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px;">
+        <div style="background:#FFF5F5;padding:16px;border-radius:12px;text-align:center;">
+          <span style="font-size:40px;">🍎🍊🍋</span>
+          <p style="font-weight:800;margin-top:4px;">按种类分</p>
+          <p style="font-size:14px;color:var(--text-light);">水果放一起</p>
+        </div>
+        <div style="background:#EFF6FF;padding:16px;border-radius:12px;text-align:center;">
+          <span style="font-size:40px;">🔴🟢🔵</span>
+          <p style="font-weight:800;margin-top:4px;">按颜色分</p>
+          <p style="font-size:14px;color:var(--text-light);">相同颜色放一起</p>
+        </div>
+        <div style="background:#F0FFF4;padding:16px;border-radius:12px;text-align:center;">
+          <span style="font-size:40px;">🦁🐱🐶</span>
+          <p style="font-weight:800;margin-top:4px;">按特征分</p>
+          <p style="font-size:14px;color:var(--text-light);">会飞的、会游的</p>
+        </div>
+        <div style="background:#FFFBE6;padding:16px;border-radius:12px;text-align:center;">
+          <span style="font-size:40px;">1️⃣2️⃣3️⃣</span>
+          <p style="font-weight:800;margin-top:4px;">按数量分</p>
+          <p style="font-size:14px;color:var(--text-light);">数一数再分</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 练一练 -->
+  <div class="card fade-in">
+    <span class="section-tag tag-practice">✏️ 练一练</span>
+    <h2 style="font-size:28px;margin-bottom:16px;">来分类吧！</h2>
+    <p style="font-size:20px;font-weight:700;text-align:center;margin-bottom:4px;" id="sort-task"></p>
+    <p style="font-size:16px;color:var(--text-light);text-align:center;margin-bottom:12px;">点击物品，再点击它属于的类别</p>
+    <div id="practice-area"></div>
+    <div class="feedback" id="practice-feedback"></div>
+  </div>
+
+  <!-- 测一测 -->
+  <div class="card fade-in">
+    <span class="section-tag tag-quiz">⭐ 测一测</span>
+    <h2 style="font-size:28px;margin-bottom:16px;">小测验</h2>
+    <div id="quiz-area"></div>
+  </div>
+</div>
+<script src="../js/main.js"></script>
+<script>
+  const sortScenarios = [
+    {
+      task: '请把下面的东西分成 "水果 🍎" 和 "蔬菜 🥬" 两类',
+      categories: ['水果 🍎', '蔬菜 🥬'],
+      items: [
+        { name:'苹果', emoji:'🍎', cat:0 }, { name:'香蕉', emoji:'🍌', cat:0 },
+        { name:'橘子', emoji:'🍊', cat:0 }, { name:'白菜', emoji:'🥬', cat:1 },
+        { name:'胡萝卜', emoji:'🥕', cat:1 }, { name:'番茄', emoji:'🍅', cat:1 },
+        { name:'草莓', emoji:'🍓', cat:0 }, { name:'黄瓜', emoji:'🥒', cat:1 },
+      ]
+    },
+    {
+      task: '请把下面的东西分成 "动物 🐾" 和 "交通工具 🚗" 两类',
+      categories: ['动物 🐾', '交通工具 🚗'],
+      items: [
+        { name:'小狗', emoji:'🐶', cat:0 }, { name:'小猫', emoji:'🐱', cat:0 },
+        { name:'小汽车', emoji:'🚗', cat:1 }, { name:'飞机', emoji:'✈️', cat:1 },
+        { name:'兔子', emoji:'🐰', cat:0 }, { name:'火车', emoji:'🚂', cat:1 },
+        { name:'轮船', emoji:'🚢', cat:1 }, { name:'小鸟', emoji:'🐦', cat:0 },
+      ]
+    },
+    {
+      task: '请按形状分类：',
+      categories: ['🔴 圆形', '🔺 三角形', '⬛ 方形'],
+      items: [
+        { name:'钟', emoji:'🕐', cat:0 }, { name:'硬币', emoji:'🪙', cat:0 },
+        { name:'三角尺', emoji:'📐', cat:1 }, { name:'路标', emoji:'⚠️', cat:1 },
+        { name:'书本', emoji:'📖', cat:2 }, { name:'盒子', emoji:'📦', cat:2 },
+        { name:'盘子', emoji:'🍽️', cat:0 }, { name:'手机', emoji:'📱', cat:2 },
+      ]
+    }
+  ];
+
+  let currentScenario = null;
+  let placedCount = 0;
+  let totalItems = 0;
+  let selectedItem = null;
+
+  function renderPractice() {
+    currentScenario = shuffle(sortScenarios)[0];
+    placedCount = 0;
+    selectedItem = null;
+    totalItems = currentScenario.items.length;
+    document.getElementById('sort-task').textContent = currentScenario.task;
+    const area = document.getElementById('practice-area');
+    area.innerHTML = `
+      <div class="sort-area" style="margin-bottom:16px;">
+        ${currentScenario.categories.map((cat, i) => `
+          <div class="sort-bin" id="bin-${i}" onclick="placeInBin(${i})">
+            <div class="bin-title">${cat}</div>
+            <div id="bin-content-${i}"></div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="sort-items" id="items-pool">
+        ${shuffle(currentScenario.items).map((item, idx) =>
+          `<div class="sort-item" id="item-${idx}" data-cat="${item.cat}" onclick="selectItem(${idx})">${item.emoji}</div>`
+        ).join('')}
+      </div>
+    `;
+  }
+
+  function selectItem(idx) {
+    document.querySelectorAll('.sort-item').forEach(el => el.classList.remove('selected'));
+    const item = document.getElementById('item-' + idx);
+    if (item.classList.contains('placed')) return;
+    item.classList.add('selected');
+    selectedItem = idx;
+  }
+
+  function placeInBin(binIdx) {
+    if (selectedItem === null) {
+      showFeedback(document.getElementById('practice-feedback'), 'wrong', '请先点击一个物品！');
+      return;
+    }
+    const itemEl = document.getElementById('item-' + selectedItem);
+    if (itemEl.classList.contains('placed')) return;
+    const correctCat = parseInt(itemEl.dataset.cat);
+    if (correctCat === binIdx) {
+      itemEl.classList.add('placed');
+      const binContent = document.getElementById('bin-content-' + binIdx);
+      const span = document.createElement('span');
+      span.className = 'placed-item';
+      span.textContent = itemEl.textContent;
+      binContent.appendChild(span);
+      itemEl.style.opacity = '0.3';
+      document.querySelectorAll('.sort-item').forEach(el => el.classList.remove('selected'));
+      selectedItem = null;
+      placedCount++;
+      document.getElementById('practice-feedback').className = 'feedback';
+      if (placedCount >= totalItems) {
+        showFeedback(document.getElementById('practice-feedback'), 'correct', '✓ 太厉害了！分类小能手！');
+        setTimeout(renderPractice, 2000);
+      }
+    } else {
+      showFeedback(document.getElementById('practice-feedback'), 'wrong', '✗ 这个物品不属于这一类哦，再想想！');
+    }
+  }
+
+  const quizQuestions = [
+    { q:'🍎、🍌、🍊 应该放在一起，因为它们都是？', options:['水果','蔬菜','玩具'], answer:'水果' },
+    { q:'🚗、✈️、🚢 的共同点是什么？', options:['动物','交通工具','水果'], answer:'交通工具' },
+    { q:'🐶、🐱、🐰 属于什么类别？', options:['交通工具','水果','动物'], answer:'动物' },
+    { q:'🟥🟦🟩 是按什么分类的？', options:['形状','颜色','大小'], answer:'颜色' },
+    { q:'🔺🔺🔺 和 ⚫⚫ 是按什么分类的？', options:['形状','颜色','数量'], answer:'形状' },
+    { q:'🥕、🥬、🍅 属于什么类别？', options:['水果','蔬菜','肉类'], answer:'蔬菜' },
+    { q:'📖和📱的共同点是什么？', options:['都可以吃','都是长方形','都会动'], answer:'都是长方形' },
+    { q:'⚽🏀🏓 属于什么类别？', options:['食物','文具','球类'], answer:'球类' },
+  ];
+
+  renderPractice();
+  generateQuiz(document.getElementById('quiz-area'), quizQuestions, 'sorting');
+  renderBottomNav('subtraction-20.html', 'numbers-100.html');
+</script>
+</body>
+</html>

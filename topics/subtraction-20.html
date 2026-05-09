@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>20以内退位减法 — 聪聪数学乐园</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  .break-ten-demo {
+    background: #FFFBEB;
+    border-radius: 16px;
+    padding: 20px;
+    margin: 12px 0;
+    font-size: 20px;
+    line-height: 2;
+  }
+  .highlight-num {
+    display: inline-block;
+    background: var(--mint);
+    color: #fff;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    text-align: center;
+    line-height: 36px;
+    font-weight: 900;
+    margin: 0 2px;
+  }
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <a href="../index.html" class="back-btn">🏠 回首页</a>
+  <span class="logo"><span class="mascot">🐵</span> 聪聪数学乐园</span>
+</div>
+<div class="container">
+  <!-- 学一学 -->
+  <div class="card fade-in">
+    <span class="section-tag tag-learn">📖 学一学</span>
+    <h2 style="font-size:30px;margin-bottom:16px;">20以内退位减法 — 破十法</h2>
+    <p style="font-size:18px;color:var(--text-light);margin-bottom:16px;">
+      个位不够减怎么办？<b>破十法</b>来帮忙！把十几"拆开"来减。
+    </p>
+    <div class="exercise-box">
+      <p style="font-size:22px;font-weight:700;text-align:center;">例：15 - 8 = ？</p>
+      <div class="break-ten-demo">
+        <p>第①步：把 15 分成 <span class="highlight-num">10</span> 和 <span class="highlight-num">5</span></p>
+        <p>第②步：<span class="highlight-num">10</span> - 8 = <b style="font-size:22px;">2</b>（用10去减）</p>
+        <p>第③步：<b style="font-size:22px;">2</b> + <span class="highlight-num">5</span> = <b style="font-size:28px;color:var(--coral);">7</b>（再加剩下的）</p>
+        <p style="font-size:28px;font-weight:900;color:var(--coral);text-align:center;margin-top:8px;">15 - 8 = 7 ✓</p>
+      </div>
+    </div>
+    <div class="exercise-box" style="margin-top:12px;">
+      <p style="font-size:20px;font-weight:700;">🧑‍🏫 想加算减法：</p>
+      <p style="font-size:16px;color:var(--text-light);">也可以这样想：8 + <b>7</b> = 15，所以 15 - 8 = <b>7</b></p>
+    </div>
+  </div>
+
+  <!-- 练一练 -->
+  <div class="card fade-in">
+    <span class="section-tag tag-practice">✏️ 练一练</span>
+    <h2 style="font-size:28px;margin-bottom:16px;">用破十法算一算</h2>
+    <div id="practice-area"></div>
+    <div class="feedback" id="practice-feedback"></div>
+  </div>
+
+  <!-- 测一测 -->
+  <div class="card fade-in">
+    <span class="section-tag tag-quiz">⭐ 测一测</span>
+    <h2 style="font-size:28px;margin-bottom:16px;">小测验</h2>
+    <div id="quiz-area"></div>
+  </div>
+</div>
+<script src="../js/main.js"></script>
+<script>
+  function generateSub() {
+    const total = randInt(12, 18);
+    const sub = randInt(Math.max(4, total - 10), Math.min(9, total - 3));
+    const result = total - sub;
+    return { total, sub, result, hint: `${total} = 10 + ${total-10}，10 - ${sub} = ${10-sub}，${10-sub} + ${total-10} = ${result}` };
+  }
+
+  function renderPractice() {
+    const p = generateSub();
+    const area = document.getElementById('practice-area');
+    const wrongAns = shuffle([p.result + randInt(-2, -1), p.result + randInt(1, 2), p.result + randInt(-3, 3)])
+      .filter(v => v >= 0 && v <= 9 && v !== p.result).slice(0, 3);
+    const options = shuffle([p.result, ...wrongAns]);
+
+    area.innerHTML = `
+      <div class="math-formula" style="text-align:center;margin:16px 0;">${p.total} - ${p.sub} = ？</div>
+      <p style="text-align:center;font-size:16px;color:var(--text-light);margin-bottom:12px;">
+        提示：把 ${p.total} 分成 10 和 ${p.total - 10}，用 10 去减 ${p.sub}！
+      </p>
+      <div style="text-align:center;">
+        ${options.map(v => `<button class="option-btn" style="width:auto;display:inline-block;margin:4px;min-width:70px;" onclick="checkSub(${v}, ${p.result}, this, '${p.hint}')">${v}</button>`).join('')}
+      </div>
+    `;
+  }
+
+  function checkSub(given, correct, btn, hint) {
+    document.querySelectorAll('#practice-area .option-btn').forEach(b => b.style.pointerEvents = 'none');
+    if (given === correct) {
+      btn.classList.add('correct');
+      showFeedback(document.getElementById('practice-feedback'), 'correct', '✓ 破十法真好用！你太棒了！');
+    } else {
+      btn.classList.add('wrong');
+      document.querySelectorAll('#practice-area .option-btn').forEach(b => {
+        if (parseInt(b.textContent) === correct) b.classList.add('correct');
+      });
+      showFeedback(document.getElementById('practice-feedback'), 'wrong', `✗ 用破十法：${hint}`);
+    }
+    setTimeout(renderPractice, 2200);
+  }
+
+  const quizQuestions = [
+    { q:'13 - 5 = ?', options:['7','8','9'], answer:'8' },
+    { q:'15 - 7 = ?', options:['7','8','9'], answer:'8' },
+    { q:'12 - 4 = ?', options:['7','8','9'], answer:'8' },
+    { q:'16 - 9 = ?', options:['6','7','8'], answer:'7' },
+    { q:'14 - 6 = ?', options:['7','8','9'], answer:'8' },
+    { q:'11 - 3 = ?', options:['7','8','9'], answer:'8' },
+    { q:'17 - 8 = ?', options:['8','9','10'], answer:'9' },
+    { q:'13 - 7 = ?', options:['5','6','7'], answer:'6' },
+    { q:'15 - 9 = ?', options:['5','6','7'], answer:'6' },
+    { q:'12 - 5 = ?', options:['6','7','8'], answer:'7' },
+  ];
+
+  renderPractice();
+  generateQuiz(document.getElementById('quiz-area'), quizQuestions, 'subtraction-20');
+  renderBottomNav('shapes-2d.html', 'sorting.html');
+</script>
+</body>
+</html>

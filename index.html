@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>聪聪数学乐园 — 一年级数学学习</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  /* 首页专属样式 */
+  .hero {
+    text-align: center;
+    padding: 40px 20px 30px;
+    background: linear-gradient(180deg, #E0F4FF 0%, #FFF8F0 100%);
+    border-radius: 0 0 40px 40px;
+    margin: -24px -16px 24px;
+  }
+  .hero .mascot-big {
+    font-size: 80px;
+    animation: bounce 2s infinite;
+  }
+  .hero h1 {
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--text);
+    margin: 12px 0 8px;
+  }
+  .hero .subtitle {
+    font-size: 20px;
+    color: var(--text-light);
+  }
+  .hero .progress-info {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+    background: #fff;
+    padding: 10px 20px;
+    border-radius: 30px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .hero .progress-info .bar-wrap {
+    width: 120px;
+    height: 10px;
+    background: #E2E8F0;
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .hero .progress-info .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--mint), #5FE0D0);
+    border-radius: 5px;
+    transition: width 0.5s;
+  }
+  .semester-header {
+    font-size: 26px;
+    font-weight: 900;
+    text-align: center;
+    margin: 32px 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .semester-header::before,
+  .semester-header::after {
+    content: '';
+    flex: 1;
+    height: 3px;
+    border-radius: 2px;
+  }
+  .semester-1::before, .semester-1::after { background: linear-gradient(90deg, transparent, var(--peach), transparent); }
+  .semester-2::before, .semester-2::after { background: linear-gradient(90deg, transparent, var(--mint), transparent); }
+  .topic-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+    padding: 0 0 12px;
+  }
+  .topic-card {
+    background: #fff;
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    border: 3px solid #F0E6F6;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-decoration: none;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .topic-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 28px rgba(0,0,0,0.15);
+  }
+  .topic-card.done { border-color: var(--mint); }
+  .topic-card.done::after {
+    content: '✅';
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    font-size: 20px;
+  }
+  .topic-card .t-icon {
+    font-size: 48px;
+    flex-shrink: 0;
+    width: 64px;
+    text-align: center;
+  }
+  .topic-card .t-info .t-name {
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+  .topic-card .t-info .t-desc {
+    font-size: 14px;
+    color: var(--text-light);
+    line-height: 1.4;
+  }
+  .topic-card:nth-child(1) { border-left: 5px solid var(--coral); }
+  .topic-card:nth-child(2) { border-left: 5px solid var(--orange); }
+  .topic-card:nth-child(3) { border-left: 5px solid var(--blue); }
+  .topic-card:nth-child(4) { border-left: 5px solid var(--lavender); }
+  .topic-card:nth-child(5) { border-left: 5px solid var(--mint); }
+  .topic-card:nth-child(6) { border-left: 5px solid var(--pink); }
+  .topic-card:nth-child(7) { border-left: 5px solid var(--sky); }
+  .topic-card:nth-child(8) { border-left: 5px solid var(--peach); }
+  .textbook-link {
+    display: block;
+    text-align: center;
+    margin: 32px 0 16px;
+    padding: 20px;
+    background: linear-gradient(135deg, #FFF5F5, #FFF8F0);
+    border-radius: var(--radius);
+    border: 2px dashed #FCD34D;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 20px;
+    font-weight: 700;
+    transition: all 0.2s;
+  }
+  .textbook-link:hover { transform: scale(1.02); box-shadow: var(--shadow); }
+  .reset-btn {
+    display: block;
+    margin: 0 auto;
+    padding: 8px 24px;
+    border-radius: 20px;
+    border: 1px solid #E2E8F0;
+    background: #fff;
+    font-size: 14px;
+    color: #94A3B8;
+    cursor: pointer;
+  }
+  .reset-btn:hover { color: var(--coral); border-color: var(--coral); }
+  @media (max-width: 600px) {
+    .hero .mascot-big { font-size: 60px; }
+    .hero h1 { font-size: 28px; }
+    .topic-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <span class="logo"><span class="mascot">🐵</span> 聪聪数学乐园</span>
+</div>
+
+<div class="container">
+  <div class="hero">
+    <div class="mascot-big">🐵</div>
+    <h1>欢迎来到聪聪数学乐园！</h1>
+    <p class="subtitle">和聪聪一起，快乐学数学～</p>
+    <div class="progress-info">
+      学习进度
+      <span class="bar-wrap"><span class="bar-fill" id="hero-bar" style="width:0%"></span></span>
+      <span id="hero-pct">0%</span>
+    </div>
+  </div>
+
+  <!-- 上册 -->
+  <div class="semester-header semester-1">📖 一年级 上册</div>
+  <div class="topic-grid" id="semester1-grid">
+  </div>
+
+  <!-- 下册 -->
+  <div class="semester-header semester-2">📗 一年级 下册</div>
+  <div class="topic-grid" id="semester2-grid">
+  </div>
+
+  <!-- 教科书 -->
+  <a href="textbooks/义务教育教科书·数学一年级下册.pdf" class="textbook-link" target="_blank">
+    📚 点击查看电子教科书（一年级下册 PDF）
+  </a>
+
+  <button class="reset-btn" onclick="resetProgress()">重置学习进度</button>
+</div>
+
+<script src="js/main.js"></script>
+<script>
+  const topics1 = [
+    { id:'counting', icon:'🔢', name:'数一数', desc:'认识数字 1~10，学会数数' },
+    { id:'compare', icon:'⚖️', name:'比一比', desc:'大小、多少、长短、高矮' },
+    { id:'numbers-1-5', icon:'🍎', name:'1~5 的认识和加减法', desc:'认识 1~5，学习加减法' },
+    { id:'shapes-3d', icon:'📦', name:'认识图形（一）', desc:'认识长方体、正方体、圆柱和球' },
+    { id:'numbers-6-10', icon:'🎲', name:'6~10 的认识和加减法', desc:'认识 6~10，连加连减' },
+    { id:'numbers-11-20', icon:'🧮', name:'11~20 各数的认识', desc:'十位和个位，数的组成' },
+    { id:'clock', icon:'🕐', name:'认识钟表', desc:'认识整时，学会看时间' },
+    { id:'addition-20', icon:'🎯', name:'20 以内的进位加法', desc:'凑十法，快乐学加法' },
+  ];
+  const topics2 = [
+    { id:'shapes-2d', icon:'🔷', name:'认识图形（二）', desc:'长方形、正方形、三角形、圆' },
+    { id:'subtraction-20', icon:'🎪', name:'20 以内的退位减法', desc:'破十法，退位减法学起来' },
+    { id:'sorting', icon:'🗂️', name:'分类与整理', desc:'学会分类，让生活更有序' },
+    { id:'numbers-100', icon:'💯', name:'100 以内数的认识', desc:'认识更大的数，数位学习' },
+    { id:'money', icon:'💰', name:'认识人民币', desc:'元角分，开个小商店' },
+    { id:'calc-100', icon:'🏆', name:'100 以内的加减法', desc:'整十数加减，两位数加减' },
+    { id:'patterns', icon:'🌈', name:'找规律', desc:'发现规律，创造美丽图案' },
+  ];
+
+  function renderTopics(containerId, topics) {
+    const grid = document.getElementById(containerId);
+    grid.innerHTML = topics.map(t => {
+      const done = Progress.isDone(t.id);
+      return `<a href="topics/${t.id}.html" class="topic-card ${done ? 'done' : ''}">
+        <span class="t-icon">${t.icon}</span>
+        <span class="t-info">
+          <span class="t-name">${t.name}</span>
+          <span class="t-desc">${t.desc}</span>
+        </span>
+      </a>`;
+    }).join('');
+  }
+
+  renderTopics('semester1-grid', topics1);
+  renderTopics('semester2-grid', topics2);
+
+  function updateHeroBar() {
+    const pct = Progress.getPercent();
+    document.getElementById('hero-bar').style.width = pct + '%';
+    document.getElementById('hero-pct').textContent = pct + '%';
+  }
+  updateHeroBar();
+
+  function resetProgress() {
+    if (confirm('确定要重置所有学习进度吗？')) {
+      localStorage.removeItem('math_progress');
+      location.reload();
+    }
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>100以内加减法 — 聪聪数学乐园</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  .calc-steps {
+    background: #FFFBEB;
+    border-radius: 16px;
+    padding: 20px;
+    margin: 12px 0;
+    font-size: 18px;
+    line-height: 2.2;
+  }
+  .highlight-box {
+    display: inline-block;
+    background: var(--coral);
+    color: #fff;
+    padding: 4px 12px;
+    border-radius: 8px;
+    font-weight: 900;
+    margin: 0 2px;
+  }
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <a href="../index.html" class="back-btn">🏠 回首页</a>
+  <span class="logo"><span class="mascot">🐵</span> 聪聪数学乐园</span>
+</div>
+<div class="container">
+  <!-- 学一学 -->
+  <div class="card fade-in">
+    <span class="section-tag tag-learn">📖 学一学</span>
+    <h2 style="font-size:30px;margin-bottom:16px;">100以内的加法和减法</h2>
+
+    <!-- 整十数加减 -->
+    <div class="exercise-box">
+      <p style="font-size:20px;font-weight:700;">🧑‍🏫 整十数加减整十数</p>
+      <p style="font-size:16px;color:var(--text-light);">就像 1+2=3 一样简单！</p>
+      <div class="calc-steps">
+        <p><b>例1：</b>30 + 20 = ？</p>
+        <p>把 30 看成 <span class="highlight-box">3</span> 个十，20 看成 <span class="highlight-box">2</span> 个十</p>
+        <p>3 个十 + 2 个十 = <b>5 个十 = 50</b></p>
+        <p style="font-size:24px;font-weight:900;color:var(--coral);">30 + 20 = 50 ✓</p>
+      </div>
+      <div class="calc-steps">
+        <p><b>例2：</b>70 - 40 = ？</p>
+        <p>7 个十 - 4 个十 = <b>3 个十 = 30</b></p>
+        <p style="font-size:24px;font-weight:900;color:var(--coral);">70 - 40 = 30 ✓</p>
+      </div>
+    </div>
+
+    <!-- 两位数加减 -->
+    <div class="exercise-box" style="margin-top:12px;">
+      <p style="font-size:20px;font-weight:700;">🧑‍🏫 两位数加减一位数（不进位/不退位）</p>
+      <div class="calc-steps">
+        <p><b>例：</b>35 - 2 = ？</p>
+        <p>35 = <span class="highlight-box">30</span> + <span class="highlight-box">5</span></p>
+        <p>5 - 2 = 3，再加 30 → <b>33</b></p>
+        <p style="font-size:24px;font-weight:900;color:var(--coral);">35 - 2 = 33 ✓</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 练一练 -->
+  <div class="card fade-in">
+    <span class="section-tag tag-practice">✏️ 练一练</span>
+    <h2 style="font-size:28px;margin-bottom:16px;">算一算</h2>
+    <div id="practice-area"></div>
+    <div class="feedback" id="practice-feedback"></div>
+  </div>
+
+  <!-- 测一测 -->
+  <div class="card fade-in">
+    <span class="section-tag tag-quiz">⭐ 测一测</span>
+    <h2 style="font-size:28px;margin-bottom:16px;">小测验</h2>
+    <div id="quiz-area"></div>
+  </div>
+</div>
+<script src="../js/main.js"></script>
+<script>
+  function generateCalc() {
+    const type = randInt(0, 3);
+    if (type === 0) {
+      const a = randInt(1, 8) * 10, b = randInt(1, 9 - a/10) * 10;
+      return { q: `${a} + ${b} = ?`, answer: a + b };
+    } else if (type === 1) {
+      const a = randInt(2, 9) * 10, b = randInt(1, a/10 - 1) * 10;
+      return { q: `${a} - ${b} = ?`, answer: a - b };
+    } else if (type === 2) {
+      const tens = randInt(2, 9), ones = randInt(1, 8);
+      const add = randInt(1, 9 - ones);
+      return { q: `${tens*10+ones} + ${add} = ?`, answer: tens*10+ones+add };
+    } else {
+      const tens = randInt(2, 9), ones = randInt(2, 9);
+      const sub = randInt(1, ones);
+      return { q: `${tens*10+ones} - ${sub} = ?`, answer: tens*10+ones-sub };
+    }
+  }
+
+  function renderPractice() {
+    const p = generateCalc();
+    const wrongAns = shuffle([p.answer + randInt(-5, -1), p.answer + randInt(1, 5), p.answer + randInt(-8, 8)])
+      .filter(v => v >= 0 && v <= 99 && v !== p.answer).slice(0, 3);
+    const options = shuffle([p.answer, ...wrongAns]);
+    const area = document.getElementById('practice-area');
+    area.innerHTML = `
+      <div class="math-formula" style="text-align:center;margin:20px 0;">${p.q}</div>
+      <div style="text-align:center;">
+        ${options.map(v => `<button class="option-btn" style="width:auto;display:inline-block;margin:4px;min-width:70px;" onclick="checkCalc(${v}, ${p.answer}, this)">${v}</button>`).join('')}
+      </div>
+    `;
+  }
+
+  function checkCalc(given, correct, btn) {
+    document.querySelectorAll('#practice-area .option-btn').forEach(b => b.style.pointerEvents = 'none');
+    if (given === correct) {
+      btn.classList.add('correct');
+      showFeedback(document.getElementById('practice-feedback'), 'correct', '✓ 计算小能手！太棒了！');
+    } else {
+      btn.classList.add('wrong');
+      document.querySelectorAll('#practice-area .option-btn').forEach(b => {
+        if (parseInt(b.textContent) === correct) b.classList.add('correct');
+      });
+      showFeedback(document.getElementById('practice-feedback'), 'wrong', '✗ 再细心算一算哦～答案是 ' + correct);
+    }
+    setTimeout(renderPractice, 1800);
+  }
+
+  const quizQuestions = [
+    { q:'20 + 30 = ?', options:['40','50','60'], answer:'50' },
+    { q:'60 - 20 = ?', options:['30','40','50'], answer:'40' },
+    { q:'40 + 50 = ?', options:['80','90','100'], answer:'90' },
+    { q:'80 - 30 = ?', options:['40','50','60'], answer:'50' },
+    { q:'35 + 3 = ?', options:['37','38','39'], answer:'38' },
+    { q:'47 - 4 = ?', options:['42','43','44'], answer:'43' },
+    { q:'52 + 6 = ?', options:['57','58','59'], answer:'58' },
+    { q:'69 - 5 = ?', options:['63','64','65'], answer:'64' },
+    { q:'90 - 50 = ?', options:['30','40','50'], answer:'40' },
+    { q:'23 + 4 = ?', options:['26','27','28'], answer:'27' },
+  ];
+
+  renderPractice();
+  generateQuiz(document.getElementById('quiz-area'), quizQuestions, 'calc-100');
+  renderBottomNav('money.html', 'patterns.html');
+</script>
+</body>
+</html>

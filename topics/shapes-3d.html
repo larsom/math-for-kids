@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>认识图形（一） — 聪聪数学乐园</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  .shape-card {
+    display: inline-block;
+    text-align: center;
+    padding: 20px;
+    margin: 8px;
+    background: #fff;
+    border-radius: 16px;
+    border: 3px solid #E2E8F0;
+    min-width: 130px;
+    transition: all 0.3s;
+  }
+  .shape-card:hover { transform: scale(1.05); box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+  .shape-card .shape-img { font-size: 72px; display: block; }
+  .shape-card .shape-name { font-size: 20px; font-weight: 800; margin-top: 8px; }
+  .real-world-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 12px;
+    padding: 12px;
+  }
+  .real-item {
+    text-align: center;
+    padding: 12px;
+    background: #fff;
+    border-radius: 12px;
+    border: 2px solid #E2E8F0;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 14px;
+  }
+  .real-item .icon { font-size: 40px; display: block; margin-bottom: 4px; }
+  .real-item:hover { border-color: var(--lavender); transform: scale(1.05); }
+  .real-item.matched { border-color: #4ADE80; background: #F0FFF4; animation: pop 0.4s; }
+  .real-item.wrong-match { border-color: #F87171; background: #FFF5F5; animation: shake 0.4s; }
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <a href="../index.html" class="back-btn">🏠 回首页</a>
+  <span class="logo"><span class="mascot">🐵</span> 聪聪数学乐园</span>
+</div>
+<div class="container">
+  <!-- 学一学 -->
+  <div class="card fade-in">
+    <span class="section-tag tag-learn">📖 学一学</span>
+    <h2 style="font-size:30px;margin-bottom:16px;">认识立体图形</h2>
+    <p style="font-size:18px;color:var(--text-light);margin-bottom:16px;">
+      我们身边有很多立体图形！一起来认识它们吧～
+    </p>
+    <div style="text-align:center;">
+      <div class="shape-card" style="border-color:var(--coral);">
+        <span class="shape-img">📦</span>
+        <span class="shape-name">长方体</span>
+        <p style="font-size:14px;color:var(--text-light);">长长的方方的<br>像鞋盒、冰箱</p>
+      </div>
+      <div class="shape-card" style="border-color:var(--blue);">
+        <span class="shape-img">🎲</span>
+        <span class="shape-name">正方体</span>
+        <p style="font-size:14px;color:var(--text-light);">六面都一样大<br>像骰子、魔方</p>
+      </div>
+      <div class="shape-card" style="border-color:var(--mint);">
+        <span class="shape-img">🥫</span>
+        <span class="shape-name">圆柱</span>
+        <p style="font-size:14px;color:var(--text-light);">上下一样圆<br>像罐头、蜡烛</p>
+      </div>
+      <div class="shape-card" style="border-color:var(--orange);">
+        <span class="shape-img">⚽</span>
+        <span class="shape-name">球</span>
+        <p style="font-size:14px;color:var(--text-light);">圆圆的能滚<br>像足球、篮球</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 练一练 -->
+  <div class="card fade-in">
+    <span class="section-tag tag-practice">✏️ 练一练</span>
+    <h2 style="font-size:28px;margin-bottom:16px;">找一找：这些物品是什么形状？</h2>
+    <p style="font-size:18px;color:var(--text-light);margin-bottom:12px;" id="practice-target-label"></p>
+    <div class="real-world-grid" id="practice-grid"></div>
+    <div class="feedback" id="practice-feedback"></div>
+  </div>
+
+  <!-- 测一测 -->
+  <div class="card fade-in">
+    <span class="section-tag tag-quiz">⭐ 测一测</span>
+    <h2 style="font-size:28px;margin-bottom:16px;">小测验</h2>
+    <div id="quiz-area"></div>
+  </div>
+</div>
+<script src="../js/main.js"></script>
+<script>
+  const shapes = [
+    { name:'长方体', icon:'📦', examples:[
+      { name:'冰箱', icon:'🧊' }, { name:'鞋盒', icon:'📦' }, { name:'书', icon:'📖' },
+      { name:'门', icon:'🚪' }, { name:'手机', icon:'📱' },
+    ]},
+    { name:'正方体', icon:'🎲', examples:[
+      { name:'魔方', icon:'🎲' }, { name:'骰子', icon:'🎲' }, { name:'盒子', icon:'📦' },
+      { name:'方块糖', icon:'🍬' },
+    ]},
+    { name:'圆柱', icon:'🥫', examples:[
+      { name:'罐头', icon:'🥫' }, { name:'蜡烛', icon:'🕯️' }, { name:'杯子', icon:'🥤' },
+      { name:'水桶', icon:'🪣' }, { name:'电池', icon:'🔋' },
+    ]},
+    { name:'球', icon:'⚽', examples:[
+      { name:'足球', icon:'⚽' }, { name:'篮球', icon:'🏀' }, { name:'乒乓球', icon:'🏓' },
+      { name:'地球仪', icon:'🌍' }, { name:'玻璃珠', icon:'🔮' },
+    ]},
+  ];
+
+  let currentTarget = null;
+
+  function renderPractice() {
+    currentTarget = shapes[randInt(0, 3)];
+    const grid = document.getElementById('practice-grid');
+    const label = document.getElementById('practice-target-label');
+    label.innerHTML = `请找出所有 <b style="color:var(--coral);font-size:22px;">${currentTarget.name}${currentTarget.icon}</b> 吧！`;
+    const allItems = [];
+    shapes.forEach(s => {
+      s.examples.forEach(e => {
+        allItems.push({ ...e, shape: s.name, isTarget: s.name === currentTarget.name });
+      });
+    });
+    const shuffled = shuffle(allItems).slice(0, 8);
+    grid.innerHTML = shuffled.map(item =>
+      `<div class="real-item" onclick="checkShape(this, '${item.shape}', '${currentTarget.name}')">
+        <span class="icon">${item.icon}</span>${item.name}
+      </div>`
+    ).join('');
+  }
+
+  let foundCount = 0;
+  let totalTargets = 0;
+
+  function checkShape(el, shapeName, targetName) {
+    if (el.classList.contains('matched') || el.classList.contains('wrong-match')) return;
+    if (shapeName === targetName) {
+      el.classList.add('matched');
+      foundCount++;
+      if (foundCount >= totalTargets) {
+        showFeedback(document.getElementById('practice-feedback'), 'correct', '✓ 全找到啦！你真棒！');
+        foundCount = 0;
+        setTimeout(renderPractice, 1800);
+      }
+    } else {
+      el.classList.add('wrong-match');
+      showFeedback(document.getElementById('practice-feedback'), 'wrong', '✗ 这不是' + targetName + '哦～再找找！');
+      setTimeout(() => { el.classList.remove('wrong-match'); }, 600);
+    }
+  }
+
+  // 初始化时计算totalTargets
+  const origRenderPractice = renderPractice;
+  renderPractice = function() {
+    foundCount = 0;
+    origRenderPractice();
+    // count targets after rendering
+    setTimeout(() => {
+      totalTargets = document.querySelectorAll('#practice-grid .real-item').length;
+      const grid = document.getElementById('practice-grid');
+      const items = grid.querySelectorAll('.real-item');
+      let count = 0;
+      items.forEach(it => {
+        if (it.getAttribute('onclick').includes(currentTarget.name)) count++;
+      });
+      totalTargets = count;
+    }, 10);
+  };
+
+  const quizQuestions = [
+    { q:'📦 鞋盒是什么形状？', options:['长方体','正方体','圆柱'], answer:'长方体' },
+    { q:'🎲 魔方是什么形状？', options:['长方体','正方体','球'], answer:'正方体' },
+    { q:'⚽ 足球是什么形状？', options:['圆柱','正方体','球'], answer:'球' },
+    { q:'🥫 饮料罐是什么形状？', options:['长方体','圆柱','球'], answer:'圆柱' },
+    { q:'📖 书本是什么形状？', options:['长方体','正方体','球'], answer:'长方体' },
+    { q:'🏀 篮球是什么形状？', options:['圆柱','球','正方体'], answer:'球' },
+    { q:'🪣 水桶是什么形状？', options:['长方体','圆柱','正方体'], answer:'圆柱' },
+    { q:'🎲 骰子是什么形状？', options:['长方体','正方体','球'], answer:'正方体' },
+    { q:'🔋 电池是什么形状？', options:['球','长方体','圆柱'], answer:'圆柱' },
+    { q:'🧊 冰箱是什么形状？', options:['球','长方体','圆柱'], answer:'长方体' },
+  ];
+
+  renderPractice();
+  generateQuiz(document.getElementById('quiz-area'), quizQuestions, 'shapes-3d');
+  renderBottomNav('numbers-1-5.html', 'numbers-6-10.html');
+</script>
+</body>
+</html>

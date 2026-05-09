@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>找规律 — 聪聪数学乐园</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  .pattern-row {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 16px;
+  }
+  .pattern-item {
+    width: 64px;
+    height: 64px;
+    border-radius: 14px;
+    background: #fff;
+    border: 3px solid #E2E8F0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    transition: all 0.3s;
+  }
+  .pattern-item.missing {
+    border: 3px dashed #CBD5E0;
+    background: #FAFAFA;
+    animation: float 2s ease-in-out infinite;
+  }
+  .pattern-choice {
+    display: inline-block;
+    width: 64px;
+    height: 64px;
+    border-radius: 14px;
+    background: #fff;
+    border: 3px solid #E2E8F0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    margin: 4px;
+    transition: all 0.2s;
+  }
+  .pattern-choice:hover { border-color: var(--lavender); transform: scale(1.1); }
+  .pattern-choice.correct { border-color: #4ADE80; background: #F0FFF4; animation: pop 0.4s; }
+  .pattern-choice.wrong { border-color: #F87171; background: #FFF5F5; animation: shake 0.4s; }
+  .color-dot {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <a href="../index.html" class="back-btn">🏠 回首页</a>
+  <span class="logo"><span class="mascot">🐵</span> 聪聪数学乐园</span>
+</div>
+<div class="container">
+  <!-- 学一学 -->
+  <div class="card fade-in">
+    <span class="section-tag tag-learn">📖 学一学</span>
+    <h2 style="font-size:30px;margin-bottom:16px;">找规律</h2>
+    <p style="font-size:18px;color:var(--text-light);margin-bottom:16px;">
+      规律就是重复出现的东西！找到规律，就能知道<b>下一个是什么</b>。
+    </p>
+    <div class="exercise-box">
+      <p style="font-size:20px;font-weight:700;">🧑‍🏫 颜色规律</p>
+      <div class="pattern-row">
+        <span class="color-dot" style="background:var(--coral);"></span>
+        <span class="color-dot" style="background:var(--blue);"></span>
+        <span class="color-dot" style="background:var(--coral);"></span>
+        <span class="color-dot" style="background:var(--blue);"></span>
+        <span class="color-dot" style="background:var(--coral);"></span>
+        <span class="color-dot" style="background:#E2E8F0;border:2px dashed #CBD5E0;"></span>
+      </div>
+      <p style="text-align:center;font-size:18px;">规律：红→蓝→红→蓝→红→<b style="color:var(--blue);">蓝</b></p>
+    </div>
+    <div class="exercise-box" style="margin-top:12px;">
+      <p style="font-size:20px;font-weight:700;">🧑‍🏫 图形规律</p>
+      <div class="pattern-row">
+        <span class="pattern-item">🍎</span>
+        <span class="pattern-item">🍊</span>
+        <span class="pattern-item">🍎</span>
+        <span class="pattern-item">🍊</span>
+        <span class="pattern-item">🍎</span>
+        <span class="pattern-item missing">?</span>
+      </div>
+      <p style="text-align:center;font-size:18px;">规律：🍎→🍊→🍎→🍊→🍎→<b>🍊</b></p>
+    </div>
+    <div class="exercise-box" style="margin-top:12px;">
+      <p style="font-size:20px;font-weight:700;">🧑‍🏫 数字规律</p>
+      <div class="pattern-row">
+        <span class="pattern-item">2</span><span class="pattern-item">4</span>
+        <span class="pattern-item">6</span><span class="pattern-item">8</span>
+        <span class="pattern-item">10</span>
+        <span class="pattern-item missing">?</span>
+      </div>
+      <p style="text-align:center;font-size:18px;">规律：每次 +2 → <b style="font-size:22px;">12</b></p>
+    </div>
+  </div>
+
+  <!-- 练一练 -->
+  <div class="card fade-in">
+    <span class="section-tag tag-practice">✏️ 练一练</span>
+    <h2 style="font-size:28px;margin-bottom:16px;">找一找下一个是什么？</h2>
+    <div id="practice-area"></div>
+    <div class="feedback" id="practice-feedback"></div>
+  </div>
+
+  <!-- 测一测 -->
+  <div class="card fade-in">
+    <span class="section-tag tag-quiz">⭐ 测一测</span>
+    <h2 style="font-size:28px;margin-bottom:16px;">小测验</h2>
+    <div id="quiz-area"></div>
+  </div>
+</div>
+<script src="../js/main.js"></script>
+<script>
+  const patternTypes = [
+    // 图形重复
+    { type:'emoji', sequence: ['🍎','🍊','🍋'], repeat: 3, positions: [0,1,2,0,1,2,0,1,null], answer:'🍋',
+      options: ['🍋','🍎','🍊'], label:'图形重复规律' },
+    { type:'emoji', sequence: ['🌟','⭐'], repeat: 4, positions: [0,1,0,1,0,1,0,null], answer:'⭐',
+      options: ['🌟','⭐','✨'], label:'图形重复规律' },
+    { type:'emoji', sequence: ['🐶','🐱','🐰'], repeat: 2, positions: [0,1,2,0,null], answer:'🐱',
+      options: ['🐶','🐱','🐰'], label:'图形重复规律' },
+    // 颜色重复
+    { type:'color', sequence: ['🔴','🔵'], repeat: 3, positions: [0,1,0,1,0,null], answer:'🔵',
+      options: ['🔴','🔵','🟢'], label:'颜色重复规律' },
+    { type:'color', sequence: ['🟡','🟢','🟡'], repeat: 2, positions: [0,1,2,0,null], answer:'🟢',
+      options: ['🟡','🟢','🟡'], label:'' },
+    // 数字规律
+    { type:'number', sequence: ['1','2','3','4','5'], answer:'6',
+      options: ['6','5','7'], label:'每次 +1' },
+    { type:'number', sequence: ['2','4','6','8'], answer:'10',
+      options: ['9','10','12'], label:'每次 +2' },
+    { type:'number', sequence: ['5','10','15','20'], answer:'25',
+      options: ['20','25','30'], label:'每次 +5' },
+    { type:'number', sequence: ['10','9','8','7'], answer:'6',
+      options: ['5','6','7'], label:'每次 -1' },
+  ];
+
+  function renderPractice() {
+    const pat = patternTypes[randInt(0, patternTypes.length - 1)];
+    const area = document.getElementById('practice-area');
+    let displaySeq;
+    if (pat.type === 'emoji' || pat.type === 'color') {
+      displaySeq = pat.positions.map(p => p === null ? '?' : pat.sequence[p]);
+    } else {
+      displaySeq = [...pat.sequence, '?'];
+    }
+    area.innerHTML = `
+      <p style="text-align:center;font-size:16px;color:var(--text-light);margin-bottom:8px;">${pat.label || '找一找规律'}</p>
+      <div class="pattern-row">
+        ${displaySeq.map((s, i) =>
+          `<span class="pattern-item ${s === '?' ? 'missing' : ''}">${s}</span>`
+        ).join('')}
+      </div>
+      <p style="text-align:center;font-size:20px;font-weight:700;margin:12px 0;">下一个是什么？</p>
+      <div style="text-align:center;">
+        ${pat.options.map(opt => `<span class="pattern-choice" onclick="checkPattern(this, '${opt}', '${pat.answer}')">${opt}</span>`).join('')}
+      </div>
+    `;
+  }
+
+  function checkPattern(el, chosen, answer) {
+    document.querySelectorAll('.pattern-choice').forEach(p => p.style.pointerEvents = 'none');
+    if (chosen === answer) {
+      el.classList.add('correct');
+      showFeedback(document.getElementById('practice-feedback'), 'correct', '✓ 你找到规律了！真聪明！');
+    } else {
+      el.classList.add('wrong');
+      document.querySelectorAll('.pattern-choice').forEach(p => {
+        if (p.textContent === answer) p.classList.add('correct');
+      });
+      showFeedback(document.getElementById('practice-feedback'), 'wrong', '✗ 再仔细观察规律哦～');
+    }
+    setTimeout(renderPractice, 2000);
+  }
+
+  const quizQuestions = [
+    { q:'🍎→🍊→🍎→🍊→🍎→？', options:['🍎','🍊','🍋'], answer:'🍊' },
+    { q:'🌟→⭐→🌟→⭐→🌟→？', options:['🌟','⭐','✨'], answer:'⭐' },
+    { q:'🔴→🔵→🔴→🔵→🔴→？', options:['🔴','🔵','🟢'], answer:'🔵' },
+    { q:'1→2→3→4→5→？', options:['5','6','7'], answer:'6' },
+    { q:'2→4→6→8→？', options:['8','9','10'], answer:'10' },
+    { q:'10→9→8→7→？', options:['5','6','7'], answer:'6' },
+    { q:'🐶→🐱→🐶→🐱→🐶→？', options:['🐶','🐱','🐰'], answer:'🐱' },
+    { q:'5→10→15→20→？', options:['20','25','30'], answer:'25' },
+    { q:'🍕→🍔→🍕→🍔→🍕→？', options:['🍕','🍔','🍟'], answer:'🍔' },
+    { q:'🎵→🎶→🎵→🎶→🎵→？', options:['🎵','🎶','🎤'], answer:'🎶' },
+  ];
+
+  renderPractice();
+  generateQuiz(document.getElementById('quiz-area'), quizQuestions, 'patterns');
+  renderBottomNav('calc-100.html', null);
+</script>
+</body>
+</html>
